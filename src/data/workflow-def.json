@@ -1,0 +1,35 @@
+{
+  "id": "retail-loan-origination",
+  "name": "Retail Loan Origination",
+  "version": 1,
+  "states": [
+    { "name": "Draft", "type": "start", "allowedTransitions": ["Submit", "Save Draft"] },
+    { "name": "Submitted", "type": "intermediate", "allowedTransitions": ["Request Info", "Send to Underwriting"], "sla": { "durationMinutes": 2, "action": "notify" } },
+    { "name": "Initial Review", "type": "intermediate", "allowedTransitions": ["Send to Underwriting", "Request Info", "Reject"] },
+    { "name": "Underwriting", "type": "intermediate", "allowedTransitions": ["Run Bureau", "Request Info", "Send to Compliance", "Reject"] },
+    { "name": "Credit Check", "type": "intermediate", "allowedTransitions": ["Send to Compliance", "Send to Underwriting"] },
+    { "name": "Compliance", "type": "intermediate", "allowedTransitions": ["Send to Committee", "Rework", "Reject"] },
+    { "name": "Committee", "type": "intermediate", "allowedTransitions": ["Approve", "Reject", "Rework"] },
+    { "name": "Approved", "type": "end", "allowedTransitions": [] },
+    { "name": "Rejected", "type": "end", "allowedTransitions": [] },
+    { "name": "Rework", "type": "intermediate", "allowedTransitions": ["Submit"] }
+  ],
+  "transitions": [
+    { "name": "Save Draft", "from": "Draft", "to": "Draft" },
+    { "name": "Submit", "from": "Draft", "to": "Submitted", "requiredRole": ["Applicant", "Officer", "Ops"] },
+    { "name": "Submit", "from": "Rework", "to": "Submitted", "requiredRole": ["Applicant", "Officer", "Ops"] },
+    { "name": "Request Info", "from": "Submitted", "to": "Rework", "requiredRole": ["Ops"] },
+    { "name": "Send to Underwriting", "from": "Submitted", "to": "Underwriting", "requiredRole": ["Ops"] },
+    { "name": "Send to Underwriting", "from": "Initial Review", "to": "Underwriting", "requiredRole": ["Ops"] },
+    { "name": "Run Bureau", "from": "Underwriting", "to": "Credit Check", "requiredRole": ["Underwriter"] },
+    { "name": "Send to Compliance", "from": "Underwriting", "to": "Compliance", "requiredRole": ["Underwriter"] },
+    { "name": "Send to Compliance", "from": "Credit Check", "to": "Compliance", "requiredRole": ["Underwriter"] },
+    { "name": "Send to Committee", "from": "Compliance", "to": "Committee", "requiredRole": ["Compliance Officer"] },
+    { "name": "Approve", "from": "Committee", "to": "Approved", "requiredRole": ["Committee Member"] },
+    { "name": "Reject", "from": "Committee", "to": "Rejected", "requiredRole": ["Committee Member"] },
+    { "name": "Reject", "from": "Underwriting", "to": "Rejected", "requiredRole": ["Underwriter"] },
+    { "name": "Reject", "from": "Compliance", "to": "Rejected", "requiredRole": ["Compliance Officer"] },
+    { "name": "Rework", "from": "Compliance", "to": "Rework", "requiredRole": ["Compliance Officer"] },
+    { "name": "Rework", "from": "Committee", "to": "Rework", "requiredRole": ["Committee Member"] }
+  ]
+}
